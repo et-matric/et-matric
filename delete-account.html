@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Delete Account — ET Matric</title>
+  <style>
+    :root { --cream: #FAF9F6; --espresso: #1E1105; --orange: #F97316; --muted: #6B5E52; --border: #E7E2DA; --ok: #16A34A; --err: #DC2626; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--cream); color: var(--espresso); line-height: 1.6; }
+    .wrap { max-width: 680px; margin: 0 auto; padding: 32px 20px 64px; }
+    header { background: var(--espresso); color: #fff; border-radius: 20px; padding: 26px 24px; margin-bottom: 22px; border: 1.5px solid rgba(249,115,22,0.55); }
+    header h1 { margin: 0 0 6px; font-size: 25px; }
+    header p { margin: 0; color: rgba(255,255,255,0.75); font-size: 14px; }
+    .card { background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: 22px; margin-bottom: 16px; }
+    h2 { margin: 0 0 10px; font-size: 18px; }
+    label { display: block; font-size: 13.5px; font-weight: 700; margin: 14px 0 6px; }
+    input, textarea { width: 100%; padding: 12px 14px; border: 1.2px solid var(--border); border-radius: 12px; font-size: 15px; font-family: inherit; background: #fff; color: var(--espresso); }
+    input:focus, textarea:focus { outline: none; border-color: var(--orange); }
+    button { margin-top: 18px; width: 100%; padding: 14px; border: none; border-radius: 14px; background: var(--orange); color: #fff; font-size: 15.5px; font-weight: 800; cursor: pointer; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .msg { margin-top: 14px; padding: 14px; border-radius: 12px; font-size: 14px; font-weight: 600; display: none; }
+    .msg.ok { display: block; background: #F0FDF4; border: 1px solid #BBF7D0; color: #166534; }
+    .msg.err { display: block; background: #FEF2F2; border: 1px solid #FECACA; color: #991B1B; }
+    .nav { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; font-size: 14px; }
+    a { color: var(--orange); font-weight: 600; }
+    ul { padding-left: 20px; margin: 8px 0; font-size: 14.5px; color: #35281C; }
+    footer { text-align: center; font-size: 13px; color: var(--muted); margin-top: 24px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="nav">
+      <a href="privacy-policy.html">Privacy Policy</a>
+      <a href="terms.html">Terms of Service</a>
+      <a href="delete-account.html">Delete Account</a>
+    </nav>
+
+    <header>
+      <h1>Delete Your ET Matric Account</h1>
+      <p>Request permanent removal of your ET Matric account and associated data.</p>
+    </header>
+
+    <div class="card">
+      <h2>Fastest Way: Delete Inside the App</h2>
+      <p style="font-size:14.5px;margin:0;">If you still have ET Matric installed, open <strong>Settings → Danger Zone → Delete Account &amp; Data</strong> to delete your account immediately.</p>
+    </div>
+
+    <div class="card">
+      <h2>What Gets Deleted</h2>
+      <ul>
+        <li><strong>Deleted permanently:</strong> Your student profile, verified phone number, Telegram ID &amp; username, active session/Pro entitlement, and linked payment order records.</li>
+        <li><strong>Retained minimally:</strong> A deletion audit record (request ID and date) is retained strictly for compliance and fraud prevention.</li>
+        <li><strong>Processing time:</strong> Web deletion requests are processed within 7 days.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>Submit a Web Deletion Request</h2>
+      <form id="delForm">
+        <label for="phone">Phone Number Used in ET Matric (Required)</label>
+        <input id="phone" name="phone" type="tel" required placeholder="+2519XXXXXXXX" />
+
+        <label for="identifier">Telegram Username (Optional)</label>
+        <input id="identifier" name="account_identifier" type="text" placeholder="@username" />
+
+        <label for="email">Contact Email (Optional — for confirmation)</label>
+        <input id="email" name="email" type="email" placeholder="you@example.com" />
+
+        <label for="details">Additional Notes (Optional)</label>
+        <textarea id="details" name="details" rows="3" placeholder="Optional details about your request..."></textarea>
+
+        <button id="submitBtn" type="submit">Request Account Deletion</button>
+        <div id="statusBox" class="msg"></div>
+      </form>
+    </div>
+
+    <footer>Need help? Email <a href="mailto:kaleabab80@gmail.com">kaleabab80@gmail.com</a> · &copy; 2026 ET Matric</footer>
+  </div>
+
+  <script>
+    const ENDPOINT = "https://xtoluzgzrftgqehspsmr.supabase.co/functions/v1/app-api/privacy/delete-request";
+    const form = document.getElementById("delForm");
+    const btn = document.getElementById("submitBtn");
+    const box = document.getElementById("statusBox");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      box.className = "msg";
+      box.textContent = "";
+      btn.disabled = true;
+      btn.textContent = "Submitting...";
+
+      const payload = {
+        source: "public_web_deletion_page",
+        phone: document.getElementById("phone").value.trim(),
+        account_identifier: document.getElementById("identifier").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        details: document.getElementById("details").value.trim(),
+      };
+
+      try {
+        const res = await fetch(ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || "Could not submit request.");
+        box.className = "msg ok";
+        box.textContent = "✅ " + (data.message || "Your deletion request has been received.") +
+          (data.request_id ? " Reference ID: " + data.request_id : "");
+        form.reset();
+      } catch (err) {
+        box.className = "msg err";
+        box.textContent = "❌ " + (err.message || "Network error. Please email kaleabab80@gmail.com.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Request Account Deletion";
+      }
+    });
+  </script>
+</body>
+</html>
